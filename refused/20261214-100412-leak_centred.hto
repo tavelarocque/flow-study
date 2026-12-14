@@ -1,0 +1,20 @@
+# A draft with a look-ahead in it, kept to be refused (PLAN.md, decision 5).
+# A 5-minute window centred on now, as `rolling(5, center=True)` would.
+
+input mid   : Panel[event, lag 0ms]
+input flow  : Panel[event, lag 0ms]
+input index : Stream[event, lag 0ms]
+
+let clock   = bar(mid, 1min, count)
+let px      = asof(clock, mid)
+let ret     = px / shift(px, 1min) - 1
+label fwd   = lead(px, 1min) / px - 1
+let flow_1m = fill(bar(flow, 1min, sum), 0)
+let trades  = fill(bar(flow, 1min, count), 0)
+let busy    = top(rolling(trades, 30min, trailing, sum), 50)
+let qqq     = asof(bar(index, 1min, count), index)
+let qqq_ret = qqq / shift(qqq, 1min) - 1
+let flow_5m = rolling(flow_1m, 5min, trailing, sum)
+let flow_sd = rolling(flow_1m, 30min, trailing, std, 10)
+
+feature flow_surprise = across(rolling(flow_1m, 5min, centred, sum) / flow_sd, busy, rank)

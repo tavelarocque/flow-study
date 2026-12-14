@@ -1,0 +1,4 @@
+features/drafts/leak_universe.hto:21:25: error: feature reads the future
+  feature `flow_surprise` has lag +200min, and a feature needs a lag of zero or less
+  cause : rolling(..., 400min, centred, ...) at 20:20 adds +200min
+  hint  : use `trailing`, or shift the input back by 200min

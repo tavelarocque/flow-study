@@ -1,0 +1,37 @@
+# The five refused drafts of features/drafts/, scored next to their honest
+# versions. Each leak is declared a `label`, the one place the compiler
+# lets a value read the future, so it can be measured (PLAN.md, decision 5).
+#
+#     python run.py features/leaky.hto --label fwd --from 10:00 --to 15:55
+
+input mid   : Panel[event, lag 0ms]
+input flow  : Panel[event, lag 0ms]
+input index : Stream[event, lag 0ms]
+
+let clock   = bar(mid, 1min, count)
+let px      = asof(clock, mid)
+let ret     = px / shift(px, 1min) - 1
+label fwd   = lead(px, 1min) / px - 1
+let flow_1m = fill(bar(flow, 1min, sum), 0)
+let trades  = fill(bar(flow, 1min, count), 0)
+let busy    = top(rolling(trades, 30min, trailing, sum), 50)
+let qqq     = asof(bar(index, 1min, count), index)
+let qqq_ret = qqq / shift(qqq, 1min) - 1
+let flow_5m = rolling(flow_1m, 5min, trailing, sum)
+let flow_sd = rolling(flow_1m, 30min, trailing, std, 10)
+
+
+# The honest versions, as in study.hto.
+feature flow_surprise     = across(flow_5m / flow_sd, busy, rank)
+let beta     = paired(ret, qqq_ret, 30min, trailing, beta)
+feature residual_reversal = across(rolling(ret - beta * qqq_ret, 5min, trailing, sum), busy, rank)
+
+# The leaks.
+label leak_zscore    = across(zscore(flow_5m, full_sample), busy, rank)
+label leak_centred   = across(rolling(flow_1m, 5min, centred, sum) / flow_sd, busy, rank)
+let flow_start = fill(bar(flow, 1min, sum, at_start), 0)
+label leak_bar_start = across(rolling(flow_start, 5min, trailing, sum) / flow_sd, busy, rank)
+let beta_centred = paired(ret, qqq_ret, 30min, centred, beta)
+label leak_beta      = across(rolling(ret - beta_centred * qqq_ret, 5min, trailing, sum), busy, rank)
+let busy_day = top(rolling(trades, 400min, centred, sum), 50)
+label leak_universe  = across(flow_5m / flow_sd, busy_day, rank)

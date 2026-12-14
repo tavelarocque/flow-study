@@ -1,0 +1,4 @@
+features/drafts/leak_beta.hto:21:29: error: feature reads the future
+  feature `residual_reversal` has lag +15min, and a feature needs a lag of zero or less
+  cause : paired(..., 30min, centred, ...) at 20:12 adds +15min
+  hint  : use `trailing`, or shift the inputs back by 15min

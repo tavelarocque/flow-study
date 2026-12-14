@@ -1,0 +1,4 @@
+features/drafts/leak_centred.hto:20:25: error: feature reads the future
+  feature `flow_surprise` has lag +2min, and a feature needs a lag of zero or less
+  cause : rolling(..., 5min, centred, ...) at 20:32 adds +2min
+  hint  : use `trailing`, or shift the input back by 2min

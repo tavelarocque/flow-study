@@ -1,0 +1,5 @@
+- 20261214-100412 `20261214-100412-leak_bar_start.hto` refused at 21:25: feature `flow_surprise` has lag +1min, and a feature needs a lag of zero or less
+- 20261214-100412 `20261214-100412-leak_beta.hto` refused at 21:29: feature `residual_reversal` has lag +15min, and a feature needs a lag of zero or less
+- 20261214-100412 `20261214-100412-leak_centred.hto` refused at 20:25: feature `flow_surprise` has lag +2min, and a feature needs a lag of zero or less
+- 20261214-100413 `20261214-100413-leak_universe.hto` refused at 21:25: feature `flow_surprise` has lag +200min, and a feature needs a lag of zero or less
+- 20261214-100413 `20261214-100413-leak_zscore.hto` refused at 20:25: feature `flow_surprise` has lag `future`, and a feature needs a lag of zero or less

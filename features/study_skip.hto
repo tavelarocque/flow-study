@@ -1,0 +1,66 @@
+# The study program with the label one minute later (see PLAN.md, "Changed
+# after the first run"). Every feature is the same as in study.hto.
+#
+# Run it with:
+#
+#     python run.py features/study.hto --from 10:00 --to 15:55
+#
+# The inputs, as exported for each of the eight days (one panel of 200
+# stocks per day; see README):
+#
+#   mid   : the mid-quote in dollars just before each execution, per stock
+#           (so it only moves when the stock trades)
+#   flow  : signed shares executed against displayed orders, positive when
+#           the buyer was the aggressor, summed at each timestamp
+#   index : one stream for the whole market (QQQ's mid-quote)
+
+input mid   : Panel[event, lag 0ms]
+input flow  : Panel[event, lag 0ms]
+input index : Stream[event, lag 0ms]
+
+# A one-minute clock for each stock, and its last mid-quote at each minute.
+let clock = bar(mid, 1min, count)
+let px    = asof(clock, mid)
+let ret   = px / shift(px, 1min) - 1
+
+# The label: the return over the minute after the next one (t+1 to t+2),
+# to test whether a stale price at t explains the result (PLAN.md).
+label fwd = lead(px, 2min) / lead(px, 1min) - 1
+
+# Signed flow and the number of trades in each minute, zero in a quiet one.
+let flow_1m = fill(bar(flow, 1min, sum), 0)
+let trades  = fill(bar(flow, 1min, count), 0)
+
+# The stocks that count at a minute: the 50 with the most trades in the
+# 30 minutes before it.
+let busy = top(rolling(trades, 30min, trailing, sum), 50)
+
+# The market: QQQ on its own one-minute clock.
+let qqq     = asof(bar(index, 1min, count), index)
+let qqq_ret = qqq / shift(qqq, 1min) - 1
+
+# 1. Flow surprise (primary): the last 5 minutes of flow over the stock's
+# own spread of one-minute flow in the last 30, which needs 10 minutes.
+let flow_5m  = rolling(flow_1m, 5min, trailing, sum)
+let flow_sd  = rolling(flow_1m, 30min, trailing, std, 10)
+let surprise = flow_5m / flow_sd
+feature flow_surprise = across(surprise, busy, rank)
+
+# 2. Residual reversal: the last 5 minutes of return, less what QQQ's
+# return explains through the stock's beta over the last 30 minutes.
+let beta     = paired(ret, qqq_ret, 30min, trailing, beta)
+let resid_5m = rolling(ret - beta * qqq_ret, 5min, trailing, sum)
+feature residual_reversal = across(resid_5m, busy, rank)
+
+# 3. Absorption: ranked by flow surprise, less ranked by the last 5
+# minutes of return. Buying that has not moved the price scores high.
+let ret_5m = rolling(ret, 5min, trailing, sum)
+feature absorption = across(surprise, busy, rank) - across(ret_5m, busy, rank)
+
+# 4. Flow memory: a decaying average of one-minute flow over its own
+# spread, at four half-lives.
+let flow_scaled = flow_1m / flow_sd
+feature memory_1m  = across(ewm(flow_scaled, 1min, mean), busy, rank)
+feature memory_3m  = across(ewm(flow_scaled, 3min, mean), busy, rank)
+feature memory_10m = across(ewm(flow_scaled, 10min, mean), busy, rank)
+feature memory_30m = across(ewm(flow_scaled, 30min, mean), busy, rank)

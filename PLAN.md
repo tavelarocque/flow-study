@@ -107,4 +107,12 @@ Facts measured on the harness before any feature was written:
 
 ## Changed after the first run
 
-(Nothing yet.)
+1. **Added: the same features against the return one minute later**
+   (`features/study_skip.hto`, label from t+1 to t+2). Reason: `mid` is
+   the quote just before each execution, so the price at t leaves out the
+   impact of the last trade before t, and part of the next-minute IC could
+   be that stale price rather than a forecast. The ICs of the first run
+   were high for one minute ahead and strongest for the shortest memory,
+   which is what a stale price would give. Added after seeing those
+   results. The primary result and its test are unchanged; this is
+   reported beside them.

@@ -1,0 +1,4 @@
+features/drafts/leak_bar_start.hto:21:25: error: feature reads the future
+  feature `flow_surprise` has lag +1min, and a feature needs a lag of zero or less
+  cause : bar(..., 1min, ..., at_start) at 20:23 adds +1min
+  hint  : stamp bars at their end time, which is the default here
