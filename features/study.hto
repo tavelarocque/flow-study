@@ -1,0 +1,25 @@
+# The study's program. Written by hand, one draft at a time.
+#
+# Run it with:   python run.py features/study.hto
+#
+# A draft the compiler refuses is kept in refused/ with the message, so
+# keep every draft you try: the refused ones are part of the result.
+#
+# The inputs, as exported for each of the eight days (one panel of 200
+# stocks per day; see README):
+#
+#   mid   : the mid-quote in dollars just before each execution, per stock
+#           (so it only moves when the stock trades)
+#   flow  : signed shares executed against displayed orders, positive when
+#           the buyer was the aggressor, summed at each timestamp
+#   index : one stream for the whole market (QQQ's mid-quote)
+
+input mid   : Panel[event, lag 0ms]
+input flow  : Panel[event, lag 0ms]
+input index : Stream[event, lag 0ms]
+
+# TODO: a clock and the price on it.
+
+# TODO: the label, the return over the next minute.
+
+# TODO: the features in PLAN.md, one `feature` line each.

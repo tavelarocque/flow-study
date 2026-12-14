@@ -1,0 +1,4 @@
+hitherto==0.13.0
+pandas>=2.3
+pyarrow
+numpy

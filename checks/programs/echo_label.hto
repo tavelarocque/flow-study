@@ -1,0 +1,10 @@
+# For checks/check_run.py only: a second label that is the target itself
+# must score an IC of exactly 1 on every day. Not part of the study.
+input mid   : Panel[event, lag 0ms]
+input flow  : Panel[event, lag 0ms]
+input index : Stream[event, lag 0ms]
+
+let clock = bar(mid, 1min, count)
+let px    = asof(clock, mid)
+label target = lead(px, 1min) / px - 1
+label echo   = lead(px, 1min) / px - 1

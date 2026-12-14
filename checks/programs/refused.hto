@@ -1,0 +1,10 @@
+# For checks/check_run.py only: a feature that reads the future, which
+# the compiler must refuse. Not part of the study.
+input mid   : Panel[event, lag 0ms]
+input flow  : Panel[event, lag 0ms]
+input index : Stream[event, lag 0ms]
+
+let clock = bar(mid, 1min, count)
+let px    = asof(clock, mid)
+feature ahead = lead(px, 1min) / px - 1
+label target  = lead(px, 1min) / px - 1
